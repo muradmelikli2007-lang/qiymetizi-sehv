@@ -277,6 +277,12 @@ function is_admin(): bool
 {
     return !empty($_SESSION['is_admin']);
 }
+function current_user_id(): int { return max(0, (int)($_SESSION['user_id'] ?? 0)); }
+function current_user(PDO $pdo): ?array {
+    $id=current_user_id(); if($id<=0) return null;
+    $st=$pdo->prepare('SELECT id,display_name,email,created_at FROM users WHERE id=? LIMIT 1');
+    $st->execute([$id]); $u=$st->fetch(); return $u ?: null;
+}
 
 function redirect_to(string $url): void
 {
@@ -472,6 +478,17 @@ function init_db(): PDO
             auth_prefix VARCHAR(100) NOT NULL DEFAULT '',
             field_map_json TEXT NOT NULL,
             updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+        "CREATE TABLE IF NOT EXISTS users (
+            id INT AUTO_INCREMENT PRIMARY KEY, display_name VARCHAR(100) NOT NULL,
+            email VARCHAR(190) NOT NULL UNIQUE, password_hash VARCHAR(255) NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+        "CREATE TABLE IF NOT EXISTS favorites (
+            user_id INT NOT NULL, product_id INT NOT NULL, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, product_id),
+            CONSTRAINT fk_fav_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+            CONSTRAINT fk_fav_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
     ];
     foreach ($schema as $sql) {
@@ -2256,6 +2273,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $postAction = (string)($_POST['form_action'] ?? '');
     verify_csrf();
 
+    if ($postAction === 'user_register') {
+        $name=trim((string)($_POST['display_name']??'')); $email=mb_strtolower(trim((string)($_POST['email']??'')),'UTF-8'); $pass=(string)($_POST['password']??'');
+        if($name==='' || !filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($pass)<8){flash('error','Ad, düzgün e-poçt və ən azı 8 simvolluq şifrə daxil et.');redirect_to('?page=account');}
+        try{$st=$pdo->prepare('INSERT INTO users(display_name,email,password_hash) VALUES(?,?,?)');$st->execute([$name,$email,password_hash($pass,PASSWORD_DEFAULT)]);session_regenerate_id(true);$_SESSION['user_id']=(int)$pdo->lastInsertId();flash('success','Hesab yaradıldı.');}
+        catch(PDOException $ex){flash('error','Bu e-poçt artıq qeydiyyatdan keçib.');} redirect_to('?page=account');
+    }
+    if ($postAction === 'user_login') {
+        $email=mb_strtolower(trim((string)($_POST['email']??'')),'UTF-8');$pass=(string)($_POST['password']??'');$st=$pdo->prepare('SELECT id,password_hash FROM users WHERE email=? LIMIT 1');$st->execute([$email]);$u=$st->fetch();
+        if($u && password_verify($pass,(string)$u['password_hash'])){session_regenerate_id(true);$_SESSION['user_id']=(int)$u['id'];flash('success','Şəxsi kabinetə daxil oldun.');}else{flash('error','E-poçt və ya şifrə yanlışdır.');}redirect_to('?page=account');
+    }
+    if ($postAction === 'user_logout') {unset($_SESSION['user_id']);session_regenerate_id(true);redirect_to('?page=home');}
+    if ($postAction === 'favorite_toggle') {
+        $uid=current_user_id();$pid=(int)($_POST['product_id']??0);if($uid<=0){flash('error','Seçilmişlər üçün əvvəlcə daxil ol.');redirect_to('?page=account');}
+        $del=$pdo->prepare('DELETE FROM favorites WHERE user_id=? AND product_id=?');$del->execute([$uid,$pid]);
+        if(!$del->rowCount())$pdo->prepare('INSERT IGNORE INTO favorites(user_id,product_id) VALUES(?,?)')->execute([$uid,$pid]);
+        redirect_to('?page=product&id='.$pid);
+    }
+    if ($postAction === 'cart_add') {$pid=(int)($_POST['product_id']??0);$q=max(1,min(20,(int)($_POST['quantity']??1)));$st=$pdo->prepare('SELECT id FROM products WHERE id=?');$st->execute([$pid]);if($st->fetchColumn()!==false){$_SESSION['shopping_cart']=is_array($_SESSION['shopping_cart']??null)?$_SESSION['shopping_cart']:[];$_SESSION['shopping_cart'][$pid]=min(20,(int)($_SESSION['shopping_cart'][$pid]??0)+$q);flash('success','Səbətə əlavə edildi.');}redirect_to('?page=product&id='.$pid);}
+    if ($postAction === 'cart_remove') {unset($_SESSION['shopping_cart'][(int)($_POST['product_id']??0)]);redirect_to('?page=basket');}
+    if ($postAction === 'compare_set') {$ids=array_values(array_unique(array_filter(array_map('intval',(array)($_POST['product_ids']??[])),fn($v)=>$v>0)));$_SESSION['compare_ids']=array_slice($ids,0,4);redirect_to('?page=compare');}
+
     if ($postAction === 'admin_login') {
         $lockUntil = (int)($_SESSION['login_lock_until'] ?? 0);
         if ($lockUntil > time()) {
@@ -2574,7 +2612,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // ======================== MƏLUMATLAR VƏ ROUTING ========================
 $page = (string)($_GET['page'] ?? 'home');
-$validPages = ['home', 'product', 'deals', 'setup', 'duel', 'admin'];
+$validPages = ['home', 'product', 'deals', 'setup', 'duel', 'admin', 'account', 'compare', 'basket', 'analytics', 'opportunities'];
 if (!in_array($page, $validPages, true)) {
     $page = 'home';
 }
@@ -2598,6 +2636,9 @@ $homeTotal   = 0;
 $allProducts  = [];
 $allOffers    = [];
 $linkProducts = [];
+$user=current_user($pdo);
+$compareIds=array_slice(array_values(array_unique(array_filter(array_map('intval',(array)($_SESSION['compare_ids']??[]))))),0,4);
+$cartItems=is_array($_SESSION['shopping_cart']??null)?$_SESSION['shopping_cart']:[];
 
 if ($page === 'home') {
     $dealCache     = get_deal_cache($pdo);
@@ -2627,6 +2668,13 @@ if ($page === 'home') {
         $setupIds = array_merge($setupIds, $setupLow->fetchAll(PDO::FETCH_COLUMN), $setupHigh->fetchAll(PDO::FETCH_COLUMN));
     }
     $allProducts = load_catalog_data($pdo, $setupIds)['products'];
+} elseif ($page === 'compare') {
+    $allProducts=load_catalog_data($pdo,$compareIds)['products'];
+} elseif ($page === 'basket') {
+    $allProducts=load_catalog_data($pdo,array_keys($cartItems))['products'];
+} elseif ($page === 'account' && $user) {
+    $fav=$pdo->prepare('SELECT product_id FROM favorites WHERE user_id=? ORDER BY created_at DESC LIMIT 100');$fav->execute([(int)$user['id']]);
+    $allProducts=load_catalog_data($pdo,array_map('intval',$fav->fetchAll(PDO::FETCH_COLUMN)))['products'];
 } elseif ($page === 'admin' && is_admin()) {
     $adminIds     = $pdo->query('SELECT id FROM products ORDER BY id DESC LIMIT 200')->fetchAll(PDO::FETCH_COLUMN);
     $adminData    = load_catalog_data($pdo, $adminIds);
@@ -3078,6 +3126,11 @@ $flashes = pop_flashes();
             <a href="?page=deals" class="<?= $page === 'deals' ? 'active' : '' ?>">Saxta vs Real</a>
             <a href="?page=setup" class="<?= $page === 'setup' ? 'active' : '' ?>">Büdcə Setup</a>
             <a href="?page=duel" class="<?= $page === 'duel' ? 'active' : '' ?>">Telefon Duellosu</a>
+            <a href="?page=compare" class="<?= $page === 'compare' ? 'active' : '' ?>">Müqayisə</a>
+            <a href="?page=basket" class="<?= $page === 'basket' ? 'active' : '' ?>">Səbət (<?= array_sum($cartItems) ?>)</a>
+            <a href="?page=opportunities" class="<?= $page === 'opportunities' ? 'active' : '' ?>">Günün fürsətləri</a>
+            <a href="?page=analytics" class="<?= $page === 'analytics' ? 'active' : '' ?>">Analitika</a>
+            <a href="?page=account" class="<?= $page === 'account' ? 'active' : '' ?>"><?= $user ? e($user['display_name']) : 'Kabinet' ?></a>
             <a href="?page=admin&tab=csv" class="nav-cta <?= $page === 'admin' ? 'active' : '' ?>">
                 Admin / CSV
             </a>
@@ -3355,6 +3408,10 @@ $flashes = pop_flashes();
                 <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:14px;">
                     <div style="font-weight:600;font-size:14px;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
                         <?= icon_svg('bell', 15) ?> Qiymət alarmı yarat
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                        <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="form_action" value="favorite_toggle"><input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>"><button class="btn btn-sm" type="submit">♡ Seçilmişlər</button></form>
+                        <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="form_action" value="cart_add"><input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>"><button class="btn btn-sm btn-primary" type="submit">Səbətə əlavə et</button></form>
                     </div>
                     <form method="post" style="display:flex;flex-direction:column;gap:9px;">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
@@ -3871,6 +3928,37 @@ $flashes = pop_flashes();
             </div>
         </div>
     <?php endif; ?>
+
+<?php elseif ($page === 'account'): ?>
+    <h1 class="page-title">Şəxsi kabinet</h1><p class="page-sub">Seçilmiş məhsulların və qiymət xəbərdarlıqların.</p>
+    <?php if(!$user): ?><div class="two-col">
+      <div class="card"><h2>Daxil ol</h2><form method="post" style="display:grid;gap:10px;"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="form_action" value="user_login"><input type="email" name="email" required placeholder="E-poçt"><input type="password" name="password" required placeholder="Şifrə"><button class="btn btn-primary">Daxil ol</button></form></div>
+      <div class="card"><h2>Qeydiyyat</h2><form method="post" style="display:grid;gap:10px;"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="form_action" value="user_register"><input name="display_name" required placeholder="Ad və soyad"><input type="email" name="email" required placeholder="E-poçt"><input type="password" name="password" minlength="8" required placeholder="Şifrə (min. 8 simvol)"><button class="btn btn-primary">Hesab yarat</button></form></div>
+    </div><?php else: ?>
+      <div class="card" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;"><div><b><?= e($user['display_name']) ?></b><div><?= e($user['email']) ?></div></div><form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="form_action" value="user_logout"><button class="btn btn-sm">Çıxış</button></form></div>
+      <?php $aa=$pdo->prepare('SELECT a.*,p.title,(SELECT MIN(price) FROM store_offers WHERE product_id=a.product_id) current_price FROM price_alerts a JOIN products p ON p.id=a.product_id WHERE a.email=? ORDER BY a.created_at DESC LIMIT 50');$aa->execute([$user['email']]);$myAlerts=$aa->fetchAll(); ?>
+      <div class="card" style="margin-bottom:16px;"><h2>Qiymət xəbərdarlıqlarım</h2><?php if(!$myAlerts): ?><p>Hələ xəbərdarlıq yoxdur. Məhsul səhifəsindən hədəf qiymət təyin et.</p><?php else: ?><div class="table-wrap"><table class="data-table"><thead><tr><th>Məhsul</th><th>Hədəf</th><th>Cari</th><th>Status</th></tr></thead><tbody><?php foreach($myAlerts as $a):$hit=$a['current_price']!==null&&(float)$a['current_price']<=(float)$a['target_price']; ?><tr><td><a href="?page=product&id=<?= (int)$a['product_id'] ?>"><?= e($a['title']) ?></a></td><td><?= money($a['target_price']) ?></td><td><?= money($a['current_price']) ?></td><td><?= $hit?'Hədəfə çatıb':'İzlənir' ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?></div>
+      <div class="card"><h2>Seçilmiş məhsullar</h2><div class="grid"><?php foreach($allProducts as $p): ?><a class="prod-card" href="?page=product&id=<?= (int)$p['id'] ?>"><div class="prod-thumb"><img src="<?= e(safe_url($p['image_url']??'')?:placeholder_data_uri((string)($p['cat_icon']??'box'),(string)$p['title'])) ?>" alt="<?= e($p['title']) ?>"></div><div class="prod-info"><b><?= e($p['title']) ?></b><div><?= money($p['min_price']) ?></div></div></a><?php endforeach; ?></div></div>
+    <?php endif; ?>
+
+<?php elseif ($page === 'compare'): ?>
+    <h1 class="page-title">Məhsul müqayisəsi</h1><p class="page-sub">2–4 məhsulu qiymət, mağaza sayı, endirim riski və texniki göstəricilərə görə yan-yana müqayisə et.</p>
+    <form method="post" class="card" style="margin-bottom:16px;"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="form_action" value="compare_set"><label class="lbl">Məhsullar (maksimum 4)</label><select name="product_ids[]" multiple size="8" style="min-height:160px;"><?php $opts=$pdo->query('SELECT id,title FROM products ORDER BY title LIMIT 2500')->fetchAll();foreach($opts as $op): ?><option value="<?= (int)$op['id'] ?>" <?= in_array((int)$op['id'],$compareIds,true)?'selected':'' ?>><?= e($op['title']) ?></option><?php endforeach; ?></select><p class="page-sub">Bir neçə məhsul seçmək üçün Ctrl düyməsini basılı saxla.</p><button class="btn btn-primary">Müqayisə et</button></form>
+    <?php if(count($allProducts)>=2): ?><div class="card"><div class="table-wrap"><table class="data-table"><thead><tr><th>Göstərici</th><?php foreach($allProducts as $p): ?><th><?= e($p['title']) ?></th><?php endforeach; ?></tr></thead><tbody><tr><td>Ən ucuz qiymət</td><?php foreach($allProducts as $p): ?><td><?= money($p['min_price']) ?></td><?php endforeach; ?></tr><tr><td>Ən ucuz mağaza</td><?php foreach($allProducts as $p): ?><td><?= e($p['best_offer']['store_name']??'—') ?></td><?php endforeach; ?></tr><tr><td>Mağaza sayı</td><?php foreach($allProducts as $p): ?><td><?= (int)$p['store_count'] ?></td><?php endforeach; ?></tr><tr><td>Endirim riski</td><?php foreach($allProducts as $p): ?><td><?= $p['has_fake']?'Şübhəli təklif var':'Şübhəli deyil' ?></td><?php endforeach; ?></tr><?php $keys=[];foreach($allProducts as $p)$keys=array_unique(array_merge($keys,array_keys($p['specs'])));foreach($keys as $k): ?><tr><td><?= e((string)$k) ?></td><?php foreach($allProducts as $p): ?><td><?= e((string)($p['specs'][$k]??'—')) ?></td><?php endforeach; ?></tr><?php endforeach; ?></tbody></table></div></div><?php else: ?><div class="card">Müqayisə üçün ən azı iki məhsul seç.</div><?php endif; ?>
+
+<?php elseif ($page === 'basket'): ?>
+    <h1 class="page-title">Ağıllı səbət</h1><p class="page-sub">Hər məhsulun ən ucuz mövcud təklifini seçir. Çatdırılma haqqı məlumatı olmadığından hesablamaya daxil edilmir.</p>
+    <?php $basketTotal=0;$byStore=[]; ?>
+    <?php if(!$allProducts): ?><div class="card">Səbət boşdur. Məhsul səhifəsindən səbətə əlavə et.</div><?php else: ?><div class="card"><div class="table-wrap"><table class="data-table"><thead><tr><th>Məhsul</th><th>Mağaza</th><th>Qiymət</th><th>Miqdar</th><th>Cəm</th><th></th></tr></thead><tbody><?php foreach($allProducts as $p):$q=max(1,(int)($cartItems[(int)$p['id']]??1));$of=$p['best_offer'];$sum=$of?(float)$of['price']*$q:0;$basketTotal+=$sum;if($of)$byStore[$of['store_name']]=($byStore[$of['store_name']]??0)+$sum; ?><tr><td><?= e($p['title']) ?></td><td><?= e($of['store_name']??'Təklif yoxdur') ?></td><td><?= money($of['price']??null) ?></td><td><?= $q ?></td><td><?= money($sum) ?></td><td><form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="form_action" value="cart_remove"><input type="hidden" name="product_id" value="<?= (int)$p['id'] ?>"><button class="btn btn-danger btn-xs">Sil</button></form></td></tr><?php endforeach; ?></tbody></table></div><h2 style="text-align:right;">Ən ucuz seçim: <?= money($basketTotal) ?></h2></div><div class="two-col"><?php foreach($byStore as $st=>$sum): ?><div class="card"><b><?= e($st) ?></b><div class="price-big"><?= money($sum) ?></div></div><?php endforeach; ?></div><?php endif; ?>
+
+<?php elseif ($page === 'analytics'): ?>
+    <?php $an=$pdo->query("SELECT COUNT(DISTINCT p.id) products,COUNT(o.id) offers,COUNT(DISTINCT o.store_id) stores,AVG(o.price) avg_price FROM products p LEFT JOIN store_offers o ON o.product_id=p.id WHERE p.is_demo=0")->fetch();$trend=$pdo->query("SELECT DATE(ph.recorded_at) day,AVG(ph.price) avg_price FROM price_history ph JOIN store_offers o ON o.id=ph.offer_id JOIN products p ON p.id=o.product_id WHERE p.is_demo=0 AND ph.recorded_at>=DATE_SUB(CURDATE(),INTERVAL 14 DAY) GROUP BY DATE(ph.recorded_at) ORDER BY day")->fetchAll();$spread=$pdo->query("SELECT p.id,p.title,MIN(o.price) lo,MAX(o.price) hi,MAX(o.price)-MIN(o.price) dif FROM products p JOIN store_offers o ON o.product_id=p.id WHERE p.is_demo=0 GROUP BY p.id,p.title HAVING COUNT(o.id)>1 ORDER BY dif DESC LIMIT 10")->fetchAll(); ?>
+    <h1 class="page-title">Ağıllı analitika</h1><p class="page-sub">Real məhsullar üzrə faktiki məlumatlar; demo kataloq bu statistikaya daxil deyil.</p><div class="stats-row"><div class="stat-box"><div class="k">Real məhsul</div><div class="v"><?= (int)$an['products'] ?></div></div><div class="stat-box"><div class="k">Təkliflər</div><div class="v"><?= (int)$an['offers'] ?></div></div><div class="stat-box"><div class="k">Mağazalar</div><div class="v"><?= (int)$an['stores'] ?></div></div><div class="stat-box"><div class="k">Orta qiymət</div><div class="v"><?= money($an['avg_price']) ?></div></div></div>
+    <div class="two-col"><div class="card"><h2>14 günlük qiymət müşahidəsi</h2><?php if(!$trend): ?><p>Real qiymət tarixçəsi hələ toplanmayıb.</p><?php else: ?><table class="data-table"><tbody><?php foreach($trend as $t): ?><tr><td><?= e($t['day']) ?></td><td><?= money($t['avg_price']) ?></td></tr><?php endforeach; ?></tbody></table><?php endif; ?></div><div class="card"><h2>Ən böyük mağazalararası fərq</h2><?php foreach($spread as $t): ?><p><a href="?page=product&id=<?= (int)$t['id'] ?>"><?= e($t['title']) ?></a><br><small>Fərq <?= money($t['dif']) ?> (<?= money($t['lo']) ?>–<?= money($t['hi']) ?>)</small></p><?php endforeach; ?></div></div>
+
+<?php elseif ($page === 'opportunities'): ?>
+    <?php $opps=$pdo->query("SELECT p.id,p.title,p.image_url,o.price,o.old_price,s.name store_name,((o.old_price-o.price)/o.old_price*100) discount FROM store_offers o JOIN products p ON p.id=o.product_id JOIN stores s ON s.id=o.store_id WHERE p.is_demo=0 AND o.in_stock=1 AND o.old_price>o.price ORDER BY discount DESC,o.last_checked_at DESC LIMIT 32")->fetchAll(); ?>
+    <h1 class="page-title">Günün fürsətləri</h1><p class="page-sub">Real kataloqdakı köhnə və cari mağaza qiymətləri əsasında. Endirimin həqiqiliyini məhsulun qiymət tarixçəsində də yoxla.</p><?php if(!$opps): ?><div class="card">Hazırda uyğun real təklif yoxdur.</div><?php else: ?><div class="grid"><?php foreach($opps as $o): ?><a class="prod-card" href="?page=product&id=<?= (int)$o['id'] ?>"><div class="prod-thumb"><img src="<?= e(safe_url($o['image_url']??'')?:placeholder_data_uri('box',(string)$o['title'])) ?>" alt="<?= e($o['title']) ?>"></div><div class="prod-info"><b><?= e($o['title']) ?></b><div class="num"><?= money($o['price']) ?></div><small style="text-decoration:line-through;"><?= money($o['old_price']) ?></small><span class="badge badge-green">-<?= number_format((float)$o['discount'],1) ?>%</span><small><?= e($o['store_name']) ?></small></div></a><?php endforeach; ?></div><?php endif; ?>
 
 <?php elseif ($page === 'admin'):
     if (!is_admin()): ?>
