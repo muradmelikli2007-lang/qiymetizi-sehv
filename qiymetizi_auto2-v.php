@@ -582,11 +582,9 @@ function seed_demo_catalog(PDO $pdo): int
 
     $pdo->beginTransaction();
     try {
-        // This demo reset intentionally replaces the entire existing product catalogue.
-        // Related offers, history and alerts are removed by the schema's cascading foreign keys.
-        $pdo->exec('DELETE FROM products');
-        $pdo->exec('DELETE FROM brands');
-        $pdo->exec('DELETE FROM categories');
+        // Demo yenilənməsi yalnız əvvəlki demo məhsullarını əvəz edir.
+        // Real/idxal edilmiş məhsullar, onların təklifləri və tarixçəsi toxunulmaz qalır.
+        $pdo->exec('DELETE FROM products WHERE is_demo = 1');
 
         $demoStores = [
             ['demo-kataloq-a', 'Demo mağaza A · real deyil', '#7657D6'],
@@ -675,14 +673,17 @@ function seed_demo_catalog(PDO $pdo): int
                         ];
                     }
 
-                    // A few clearly simulated discount scenarios make the detector and chart demonstrable.
-                    $scenario = $n % 4;
+                    // Six distinct demo scenarios: fake, genuine, gradual drop, rising, stable and partial.
+                    // These are simulated examples, never presented as live retailer data.
+                    $scenario = $n % 6;
                     $oldPrice = null;
                     if ($scenario === 0) {
-                        $oldPrice = round($price * 1.25, 2); // simulated inflated reference price
+                        $oldPrice = round($price * 1.25, 2);
                     } elseif ($scenario === 1) {
-                        $oldPrice = round($price * 1.12, 2); // simulated genuine reduction in the sample history
+                        $oldPrice = round($price * 1.12, 2);
                         $price = round($price * 0.90, 2);
+                    } elseif ($scenario === 5) {
+                        $oldPrice = round($price * 1.12, 2);
                     }
 
                     $baseSlug = slugify($title);
@@ -695,21 +696,32 @@ function seed_demo_catalog(PDO $pdo): int
                     foreach ($storeIds as $storeIndex => $demoStoreId) {
                         $offerPrice = round($price * $storePriceFactors[$storeIndex], 2);
                         $offerOldPrice = $oldPrice !== null
-                            ? round($offerPrice * ($scenario === 1 ? 1.12 : 1.25), 2)
+                            ? round($offerPrice * (in_array($scenario, [1, 5], true) ? 1.12 : 1.25), 2)
                             : null;
                         $storeLetter = chr(65 + $storeIndex);
                         $sku = 'DEMO-' . strtoupper(substr($type, 0, 3)) . '-' . str_pad((string)$n, 3, '0', STR_PAD_LEFT) . '-' . $storeLetter;
                         $insertOffer->execute([$productId, $demoStoreId, $sku, $title, $offerPrice, $offerOldPrice, '', '']);
                         $offerId = (int)$pdo->lastInsertId();
 
-                        for ($day = 13; $day >= 0; $day--) {
-                            if ($scenario === 1 && $day > 0) {
-                                $historyPrice = round($offerPrice / 0.90, 2);
-                            } elseif ($scenario === 0) {
-                                $historyPrice = round($offerPrice * (1 + ((($day % 3) - 1) * 0.003)), 2);
+                        // 35 günlük fərqli tarixçə: hər məhsulun öz qiymət trayektoriyası var.
+                        for ($day = 34; $day >= 0; $day--) {
+                            $progress = (34 - $day) / 34;
+                            $wave = sin(($progress * 6.28318 * 2) + ($modelIndex * 0.71) + ($storeIndex * 0.93));
+                            if ($scenario === 0) {
+                                $historyPrice = $offerPrice * (1 + ($wave * 0.0025));
+                            } elseif ($scenario === 1) {
+                                $historyPrice = $offerPrice * (1.105 - (0.008 * $progress) + ($wave * 0.002));
+                            } elseif ($scenario === 2) {
+                                $historyPrice = $offerPrice * (1.075 - (0.025 * $progress) + ($wave * 0.003));
+                            } elseif ($scenario === 3) {
+                                $historyPrice = $offerPrice * (0.925 + (0.018 * $progress) + ($wave * 0.002));
+                            } elseif ($scenario === 4) {
+                                $historyPrice = $offerPrice * (1 + ($wave * 0.018));
                             } else {
-                                $historyPrice = $offerPrice;
+                                $historyPrice = $offerPrice * (1.065 - (0.012 * $progress) + ($wave * 0.002));
                             }
+                            if ($day === 0) $historyPrice = $offerPrice;
+                            $historyPrice = round($historyPrice, 2);
                             $recordedAt = date('Y-m-d H:i:s', time() - ($day * 86400));
                             $insertHistory->execute([$offerId, $historyPrice, $offerOldPrice, $recordedAt]);
                         }
@@ -2851,6 +2863,50 @@ $flashes = pop_flashes();
             border-top: 1px solid #e4e9f0; padding: 24px 0; color: #8994a5; font-size: 12.5px;
         }
         .empty { text-align: center; padding: 48px 20px; color: var(--muted); }
+
+        /* Qiymətİzi visual refresh */
+        :root { --green:#087f68; --text:#172b3a; --muted:#718096; --border:#e4eaf0; --surface-2:#f5f8fa; }
+        body { background:#f3f6f8; color:#172b3a; letter-spacing:-.01em; }
+        .topbar { background:rgba(255,255,255,.94); border-bottom:1px solid #e5ebef; box-shadow:0 5px 24px rgba(18,42,58,.045); backdrop-filter:blur(16px); }
+        .topbar-inner { min-height:76px; }
+        .brand { font-size:23px; letter-spacing:-.055em; font-weight:850; }
+        .brand-mark { width:38px; height:38px; border-radius:13px; background:linear-gradient(145deg,#0c8c70,#075d56); box-shadow:0 7px 16px rgba(8,127,104,.2); }
+        nav.main-nav { gap:5px; }
+        nav.main-nav a { border-radius:10px; padding:10px 13px; font-size:13px; font-weight:650; transition:all .18s ease; }
+        nav.main-nav a:hover { background:#edf5f3; color:#087f68; }
+        nav.main-nav a.active { background:#e8f4f1; color:#087f68; }
+        nav.main-nav a.nav-cta { background:#102d3b; color:#fff; border-radius:10px; }
+        main.container { padding-top:38px; padding-bottom:54px; }
+        h1.page-title { color:#132d3b; font-weight:850; letter-spacing:-.065em; }
+        p.page-sub { color:#718096; max-width:820px; }
+        .card,.stat-box,.filter-bar { border:1px solid #e5ebef; border-radius:19px; box-shadow:0 5px 22px rgba(24,48,64,.035); }
+        .card { padding:25px; }
+        .stat-box { background:linear-gradient(155deg,#fff,#f9fbfc); }
+        .stat-box .v { letter-spacing:-.055em; }
+        .filter-bar { background:#fff; padding:16px; gap:12px; }
+        input,select,textarea { border-color:#dce5e9; border-radius:11px; background:#fbfcfd; }
+        input:focus,select:focus,textarea:focus { border-color:#63aa99; box-shadow:0 0 0 3px rgba(8,127,104,.10); outline:none; }
+        .btn { border-radius:11px; font-weight:700; transition:transform .16s ease,box-shadow .16s ease; }
+        .btn:hover { transform:translateY(-1px); }
+        .btn-primary { background:linear-gradient(135deg,#0b8b70,#086b60); box-shadow:0 7px 16px rgba(8,127,104,.16); }
+        .prod-card { border-radius:19px; border-color:#e4eaee; box-shadow:0 5px 20px rgba(24,48,64,.04); }
+        .prod-card:hover { border-color:#a9d2c7; box-shadow:0 15px 34px rgba(24,48,64,.09); }
+        .prod-thumb { background:linear-gradient(180deg,#fff,#f4f7f8); }
+        .prod-body { padding:19px; }
+        .prod-title { color:#1b3442; letter-spacing:-.025em; }
+        .price-big { color:#087f68; }
+        .table-wrap { border-color:#e5ebef; border-radius:15px; }
+        table.data-table th { background:#f5f8f9; color:#738391; }
+        .tabs { gap:6px; border-bottom-color:#e5ebef; }
+        .tabs a { border-radius:10px 10px 0 0; }
+        .hero-panel { background:radial-gradient(circle at 88% 15%,rgba(93,207,169,.25),transparent 22rem),linear-gradient(120deg,#102b3a,#124b4a 62%,#08735e); border:1px solid rgba(255,255,255,.08); box-shadow:0 18px 40px rgba(16,43,58,.13); }
+        .demo-notice { border-radius:13px; }
+        footer { border-top-color:#e4eaee; }
+        @media(max-width:680px) {
+            main.container { padding-top:24px; }
+            .card { padding:18px; }
+            .topbar-inner { padding-top:12px; padding-bottom:12px; }
+        }
         .dropzone {
             border: 1.5px dashed #cbd5e1; border-radius: 14px; padding: 22px; background: #f8fafc;
             text-align: center; margin-bottom: 14px;
@@ -3749,10 +3805,10 @@ $flashes = pop_flashes();
                     <span class="badge" style="background:#f0ebff;color:#6844c6;">DEMO MODE</span>
                     <span style="font-size:12px;color:var(--muted);">Təqdimat kataloqu</span>
                 </div>
-                <h2 style="margin:0 0 10px;font-size:22px;">240 məhsullu demo kataloq yarat</h2>
+                <h2 style="margin:0 0 10px;font-size:22px;">240 məhsullu demo kataloqu yenilə</h2>
                 <p style="color:var(--muted);line-height:1.7;margin:0 0 18px;">
-                    Hər kateqoriyada 60 məhsul yaradılır. Məhsul kartları texniki göstəricilər, AZN qiymətləri, endirim ssenariləri və 14 günlük nümunə qiymət tarixçəsi ilə doldurulur.
-                    Hər məhsul üç ayrı demo mənbədə fərqli qiymətlə göstərilir; heç biri real mağaza deyil.
+                    Hər kateqoriyada 60 nümunə məhsul yaradılır. Altı fərqli ssenari və 35 günlük dəyişən qiymət tarixçəsi analitika, qrafik və endirim detektorunu yoxlamaq üçündür.
+                    Demo məhsullar ayrıca işarələnir və real mağaza təkliflərindən ayrı saxlanılır.
                 </p>
                 <div class="stats-row" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px;">
                     <div class="stat-box"><div class="k">Smartfon</div><div class="v num">60</div></div>
@@ -3761,14 +3817,14 @@ $flashes = pop_flashes();
                     <div class="stat-box"><div class="k">Paltaryuyan</div><div class="v num">60</div></div>
                 </div>
                 <div style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:14px;font-size:13px;line-height:1.65;margin-bottom:18px;">
-                    <strong>Vacib:</strong> Bu əməliyyat mövcud 115 real/idxal edilmiş məhsulu, bütün mağaza təkliflərini, qiymət tarixçəsini və məhsul alarmlarını siləcək. Sonra onları 240 demo məhsulla əvəz edəcək. Əvvəlcə phpMyAdmin-dən bazanın ehtiyat nüsxəsini götür.
+                    <strong>Vacib:</strong> Bu əməliyyat yalnız əvvəlki demo məhsullarını və onlara bağlı demo tarixçəsini yeniləyir. Real/idxal edilmiş məhsullar və onların qiymət tarixçəsi silinmir. Yenə də əvvəlcədən ehtiyat nüsxə saxlamaq məsləhətdir.
                 </div>
                 <form method="post" onsubmit="return confirm('Bütün mövcud məhsullar və qiymət tarixçəsi silinib 240 demo məhsulla əvəz edilsin?');" style="display:flex;flex-direction:column;gap:14px;">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="form_action" value="seed_demo_catalog">
                     <label class="check-line" style="align-items:flex-start;">
                         <input type="checkbox" name="confirm_replace_catalog" value="1" required>
-                        Bütün mövcud məhsulların silinəcəyini və yeni kataloqun yalnız demo məlumatlardan ibarət olacağını başa düşürəm.
+                        Yalnız əvvəlki demo məhsullarının yenilənəcəyini başa düşürəm.
                     </label>
                     <button type="submit" class="btn btn-primary">240 demo məhsulu yarat və kataloqu əvəz et</button>
                 </form>
