@@ -2654,7 +2654,9 @@ if ($page === 'home') {
     ], $pageNo, $perPage);
     $allProducts = load_catalog_data($pdo, $homeIds)['products'];
 } elseif ($page === 'product') {
-    $allProducts = load_catalog_data($pdo, [(int)($_GET['id'] ?? 0)])['products'];
+    $viewedId=(int)($_GET['id']??0);
+    if($viewedId>0){$pdo->prepare("INSERT INTO site_events(event_type,product_id) VALUES('product_view',?)")->execute([$viewedId]);}
+    $allProducts = load_catalog_data($pdo, [$viewedId])['products'];
 } elseif ($page === 'deals') {
     $dealCache   = get_deal_cache($pdo);
     $allProducts = load_catalog_data($pdo, $dealCache['ids'])['products'];
@@ -3414,7 +3416,7 @@ $flashes = pop_flashes();
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
                         <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="form_action" value="favorite_toggle"><input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>"><button class="btn btn-sm" type="submit">♡ Seçilmişlər</button></form>
-                        <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="form_action" value="cart_add"><input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>"><button class="btn btn-sm btn-primary" type="submit">Səbətə əlavə et</button></form>
+                        <form method="post"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="form_action" value="cart_add"><input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>"><input type="number" name="quantity" min="1" max="20" value="1" style="width:66px;min-height:34px;"><button class="btn btn-sm btn-primary" type="submit">Səbətə əlavə et</button></form>
                     </div>
                     <form method="post" style="display:flex;flex-direction:column;gap:9px;">
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
@@ -4023,6 +4025,7 @@ $flashes = pop_flashes();
         <?php if ($tab === 'overview'):
             $adminUsers=(int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
             $adminFavorites=(int)$pdo->query('SELECT COUNT(*) FROM favorites')->fetchColumn();
+            $adminViews=(int)$pdo->query("SELECT COUNT(*) FROM site_events WHERE event_type='product_view' AND created_at>=DATE_SUB(NOW(),INTERVAL 30 DAY)")->fetchColumn();
             $adminAlerts=(int)$pdo->query('SELECT COUNT(*) FROM price_alerts')->fetchColumn();
             $adminHistory=(int)$pdo->query('SELECT COUNT(*) FROM price_history')->fetchColumn();
             $adminSyncErrors=(int)$pdo->query("SELECT COUNT(*) FROM scraper_logs WHERE status IN ('error','not_found','blocked') AND created_at>=DATE_SUB(NOW(),INTERVAL 7 DAY)")->fetchColumn();
@@ -4037,6 +4040,7 @@ $flashes = pop_flashes();
             <div class="two-col">
                 <div class="card"><h2>Platforma fəaliyyəti</h2>
                     <p>Seçilmiş məhsullar: <b><?= $adminFavorites ?></b></p>
+                    <p>Məhsul baxışları (son 30 gün): <b><?= $adminViews ?></b></p>
                     <p>Qiymət tarixçəsi qeydləri: <b><?= $adminHistory ?></b></p>
                     <p>Son 7 gündə skreyper xətaları / bloklamalar: <b><?= $adminSyncErrors ?></b></p>
                     <p>Ümumi təkliflər: <b><?= $statTotalOffers ?></b></p>
