@@ -1624,8 +1624,11 @@ function integration_sync_feed(PDO $pdo,array $cfg,string $token): array
     }else $data=json_decode($fetch['body'],true);
     if(!is_array($data))return ['inserted'=>0,'updated'=>0,'skipped'=>0,'errors'=>['Feed JSON/XML kimi oxunmadı.']];
     $items=integration_path_value($data,(string)$cfg['items_path']);if(!is_array($items))return ['inserted'=>0,'updated'=>0,'skipped'=>0,'errors'=>['Məhsul siyahısı tapılmadı. “Məhsulların yolu”nu yoxla (məs: data.products).']];
-    if(isset($items['sku'])||isset($items['title'])||isset($items['name']))$items=[$items];
-    $map=json_decode((string)$cfg['field_map_json'],true);if(!is_array($map))$map=[];$processed=0;
+    $map=json_decode((string)$cfg['field_map_json'],true);if(!is_array($map))$map=[];
+    $probeTitle=integration_path_value($items,trim((string)($map['title']??'title')));
+    $probePrice=integration_path_value($items,trim((string)($map['price']??'price')));
+    if($probeTitle!==null&&!is_array($probeTitle)&&$probePrice!==null&&!is_array($probePrice))$items=[$items];
+    $processed=0;
     foreach($items as $raw){
         if(!is_array($raw)){$r['skipped']++;continue;}
         $get=static function(string $key)use($raw,$map):string{$v=integration_path_value($raw,trim((string)($map[$key]??'')));return is_array($v)||is_object($v)?'':trim((string)($v??''));};
