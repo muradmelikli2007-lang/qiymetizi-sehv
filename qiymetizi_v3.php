@@ -490,6 +490,15 @@ function init_db(): PDO
             CONSTRAINT fk_fav_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
             CONSTRAINT fk_fav_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+        "CREATE TABLE IF NOT EXISTS site_events (
+            id BIGINT AUTO_INCREMENT PRIMARY KEY,
+            event_type VARCHAR(40) NOT NULL,
+            product_id INT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_site_event_type_date (event_type, created_at),
+            INDEX idx_site_event_product (product_id),
+            CONSTRAINT fk_site_event_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
     ];
     foreach ($schema as $sql) {
         $pdo->exec($sql);
