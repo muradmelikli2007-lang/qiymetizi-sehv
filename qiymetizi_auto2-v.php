@@ -2545,6 +2545,8 @@ $stores      = $pdo->query('SELECT * FROM stores ORDER BY id ASC')->fetchAll();
 // Dashboard stats (cəmi saylar SQL ilə; endirim sayları 10 dəqiqəlik keşdən)
 $statTotalProducts = (int)$pdo->query('SELECT COUNT(*) FROM products')->fetchColumn();
 $statTotalOffers   = (int)$pdo->query('SELECT COUNT(*) FROM store_offers')->fetchColumn();
+$statRealProducts  = (int)$pdo->query('SELECT COUNT(*) FROM products WHERE is_demo = 0')->fetchColumn();
+$statDemoProducts  = (int)$pdo->query('SELECT COUNT(*) FROM products WHERE is_demo = 1')->fetchColumn();
 $statFakeCount     = 0;
 $statRealCount     = 0;
 
@@ -3030,13 +3032,16 @@ $flashes = pop_flashes();
             <div class="big num"><?= number_format($statTotalProducts, 0, ',', '.') ?></div>
             <div class="small">kataloqda izlənən məhsul</div>
             <div class="rule"></div>
-            <div style="font-size:13px;font-weight:750;">Daha məlumatlı seçim</div>
-            <div class="small">Məhsul, qiymət və tarixçə bir yerdə.</div>
+            <div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;"><span>Real məhsullar</span><strong class="num"><?= $statRealProducts ?></strong></div>
+            <div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-top:7px;"><span>Demo nümunələr</span><strong class="num"><?= $statDemoProducts ?></strong></div>
+            <div class="rule"></div>
+            <div style="font-size:13px;font-weight:750;">Məlumat mənbəyi aydın göstərilir</div>
+            <div class="small">Demo məhsullar ayrıca nişanlanır.</div>
         </div>
     </section>
 
     <?php if ($statTotalProducts > 0 && (int)$pdo->query('SELECT COUNT(*) FROM products WHERE is_demo = 1')->fetchColumn() > 0): ?>
-        <div class="demo-notice"><strong>DEMO KATALOQ</strong><span>Bu səhifədəki məhsul adları, qiymətlər, endirimlər və tarixçələr təqdimat məqsədilə simulyasiya olunub. Real mağaza qiyməti deyil.</span></div>
+        <div class="demo-notice"><strong>DEMO MƏHSULLAR</strong><span>Kataloqda demo nümunələr də var. Yalnız DEMO nişanı olan məhsullar simulyasiyadır; nişansız məhsullar real/idxal edilmiş kataloq qeydləridir.</span></div>
     <?php endif; ?>
 
     <div class="stats-row">
