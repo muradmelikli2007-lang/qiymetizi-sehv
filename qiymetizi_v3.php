@@ -3417,7 +3417,7 @@ $flashes = pop_flashes();
                         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                         <input type="hidden" name="form_action" value="add_alert">
                         <input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>">
-                        <input type="email" name="email" required placeholder="E-poçt ünvanın (məs. murad@example.com)">
+                        <input type="email" name="email" required value="<?= e($user['email'] ?? '') ?>" placeholder="E-poçt ünvanın">
                         <input type="number" step="0.01" min="1" name="target_price" required
                                value="<?= $product['min_price'] !== null ? e((string)round($product['min_price'] * 0.92, 2)) : '' ?>"
                                placeholder="Hədəf qiymət (AZN)">
@@ -3984,7 +3984,7 @@ $flashes = pop_flashes();
         </div>
     <?php else:
         $tab = (string)($_GET['tab'] ?? 'csv');
-        if (!in_array($tab, ['csv', 'scraper', 'integrations', 'products', 'alerts', 'demo'], true)) {
+        if (!in_array($tab, ['overview', 'csv', 'scraper', 'integrations', 'products', 'alerts', 'demo'], true)) {
             $tab = 'csv';
         }
         $lastCsv = $_SESSION['last_csv_report'] ?? null;
@@ -4002,6 +4002,7 @@ $flashes = pop_flashes();
         </div>
 
         <div class="tabs">
+            <a href="?page=admin&tab=overview" class="<?= $tab === 'overview' ? 'active' : '' ?>">Ümumi baxış</a>
             <a href="?page=admin&tab=csv" class="<?= $tab === 'csv' ? 'active' : '' ?>">CSV İdxalı</a>
             <a href="?page=admin&tab=scraper" class="<?= $tab === 'scraper' ? 'active' : '' ?>">Canlı Skreyper</a>
             <a href="?page=admin&tab=integrations" class="<?= $tab === 'integrations' ? 'active' : '' ?>">Mağaza API-ləri</a>
@@ -4010,7 +4011,34 @@ $flashes = pop_flashes();
             <a href="?page=admin&tab=demo" class="<?= $tab === 'demo' ? 'active' : '' ?>">Demo kataloq</a>
         </div>
 
-        <?php if ($tab === 'demo'): ?>
+        <?php if ($tab === 'overview'):
+            $adminUsers=(int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
+            $adminFavorites=(int)$pdo->query('SELECT COUNT(*) FROM favorites')->fetchColumn();
+            $adminAlerts=(int)$pdo->query('SELECT COUNT(*) FROM price_alerts')->fetchColumn();
+            $adminHistory=(int)$pdo->query('SELECT COUNT(*) FROM price_history')->fetchColumn();
+            $adminSyncErrors=(int)$pdo->query("SELECT COUNT(*) FROM scraper_logs WHERE status IN ('error','not_found','blocked') AND created_at>=DATE_SUB(NOW(),INTERVAL 7 DAY)")->fetchColumn();
+            $adminIntegrations=$pdo->query('SELECT store_slug,feed_format,updated_at FROM store_integrations ORDER BY store_slug')->fetchAll();
+        ?>
+            <div class="stats-row">
+                <div class="stat-box"><div class="k">Real məhsullar</div><div class="v"><?= $statRealProducts ?></div></div>
+                <div class="stat-box"><div class="k">Demo məhsullar</div><div class="v"><?= $statDemoProducts ?></div></div>
+                <div class="stat-box"><div class="k">İstifadəçilər</div><div class="v"><?= $adminUsers ?></div></div>
+                <div class="stat-box"><div class="k">Qiymət xəbərdarlıqları</div><div class="v"><?= $adminAlerts ?></div></div>
+            </div>
+            <div class="two-col">
+                <div class="card"><h2>Platforma fəaliyyəti</h2>
+                    <p>Seçilmiş məhsullar: <b><?= $adminFavorites ?></b></p>
+                    <p>Qiymət tarixçəsi qeydləri: <b><?= $adminHistory ?></b></p>
+                    <p>Son 7 gündə skreyper xətaları / bloklamalar: <b><?= $adminSyncErrors ?></b></p>
+                    <p>Ümumi təkliflər: <b><?= $statTotalOffers ?></b></p>
+                </div>
+                <div class="card"><h2>Mağaza API bağlantıları</h2>
+                    <?php if(!$adminIntegrations): ?><p>Hələ feed/API konfiqurasiyası əlavə edilməyib.</p><?php else: foreach($adminIntegrations as $ai): ?><p><b><?= e($ai['store_slug']) ?></b> · <?= e(strtoupper($ai['feed_format'])) ?> · Yenilənib: <?= e($ai['updated_at']) ?></p><?php endforeach; endif; ?>
+                    <a class="btn btn-sm" href="?page=admin&tab=integrations">API parametrlərinə keç</a>
+                </div>
+            </div>
+            <div class="card"><h2>Məlumatların qorunması</h2><p>Real məhsullar və onların qiymət tarixçəsi demo yenilənməsindən ayrı saxlanılır. Demo kataloqu yeniləmək üçün yalnız “Demo kataloq” bölməsindən istifadə et. CSV export ehtiyat nüsxə kimi götürülə bilər.</p><a class="btn btn-sm" href="?action=export_csv">Real və demo təkliflərini CSV ixrac et</a></div>
+        <?php elseif ($tab === 'demo'): ?>
             <div class="card" style="max-width:850px;">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
                     <span class="badge" style="background:#f0ebff;color:#6844c6;">DEMO MODE</span>
