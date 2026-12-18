@@ -3311,33 +3311,43 @@ $flashes = pop_flashes();
             .grid { grid-template-columns:1fr; }
         }
 
-    </style>
+    
+/* QIYMETIZI PREMIUM ELECTRONICS TEMPLATE */
+:root{--ink:#17243c;--muted:#778094;--line:#e8eaf0;--accent:#f15b3d}
+body{background:#f4f5f8!important;color:#17243c;font-family:Inter,system-ui,sans-serif}
+.container{max-width:1320px!important;width:calc(100% - 56px)!important}
+.announcement-bar{background:#17243c;color:#dce3f1;font-size:11px;letter-spacing:.03em}.announcement-inner{height:34px;display:flex;align-items:center;justify-content:space-between}.announcement-right{opacity:.65}
+.site-header{background:#fff;border-bottom:1px solid #e9ebf0;position:relative;z-index:20}.header-main{min-height:86px;display:flex;align-items:center;gap:30px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none!important;flex:0 0 180px}.brand-mark{width:43px;height:43px;border-radius:13px;background:#f15b3d;color:white;display:grid;place-items:center}.brand-word{font-size:25px;font-weight:850;letter-spacing:-1.3px;color:#17243c}.brand-word span{color:#f15b3d}
+.header-search{height:49px;border:1px solid #e4e7ed;background:#f7f8fa;border-radius:8px;display:flex;align-items:center;gap:10px;padding:4px 5px 4px 15px;flex:1;max-width:620px}.header-search input{border:0!important;background:transparent!important;box-shadow:none!important;outline:0!important;min-width:0;flex:1;font-size:12px}.search-symbol{color:#9299a8;display:flex}.header-search button{height:39px;padding:0 22px;border:0;border-radius:6px;background:#f15b3d;color:white;font-weight:750;cursor:pointer}
+.header-actions{display:flex;align-items:center;gap:18px;margin-left:auto}.header-action,.header-account{display:flex;align-items:center;gap:7px;color:#333c50;text-decoration:none;font-size:11px;font-weight:700;white-space:nowrap}.header-action svg,.header-account svg{color:#778094}.header-action b{background:#f15b3d;color:#fff;border-radius:20px;padding:2px 7px}.header-account{background:#f4f5f8;padding:11px 13px;border-radius:7px}
+.nav-band{border-top:1px solid #f0f1f4}.nav-band-inner{display:flex;align-items:center;justify-content:space-between;min-height:47px}.main-nav{display:flex;align-items:center;gap:27px;flex-wrap:wrap}.main-nav a{color:#626b7d!important;text-decoration:none!important;font-size:11px;font-weight:700;padding:15px 0;position:relative}.main-nav a.active,.main-nav a:hover{color:#f15b3d!important}.main-nav a.active:after{content:"";height:2px;background:#f15b3d;position:absolute;bottom:0;left:0;right:0}.admin-link{font-size:10px;font-weight:700;color:#7a8292;text-decoration:none}
+.site-main{padding-top:25px!important;padding-bottom:70px!important}
+.home-hero{min-height:380px;border-radius:15px;overflow:hidden;background:#17243c;position:relative;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;padding:48px 7%;color:white;margin-bottom:20px}.home-hero:before{content:"";position:absolute;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,#31466b 0,rgba(49,70,107,.18) 48%,transparent 70%);right:1%;top:-25%}
+.hero-copy{position:relative;z-index:2;max-width:600px}.hero-kicker,.section-eyebrow{font-size:10px;font-weight:850;letter-spacing:.16em;color:#f18b72}.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#65d7a8;margin-right:8px}
+.home-hero h1{font-size:clamp(36px,4.2vw,56px)!important;line-height:1.07!important;letter-spacing:-2.5px!important;color:#fff!important;margin:20px 0 16px!important;font-weight:850!important}.home-hero h1 em{font-style:normal;color:#ff8c70}.home-hero p{max-width:510px;color:#c1cada;font-size:13px;line-height:1.85;margin:0}
+.hero-cta-row{display:flex;gap:11px;margin-top:25px}.hero-primary,.hero-secondary{height:44px;padding:0 18px;border-radius:6px;display:inline-flex;align-items:center;gap:18px;text-decoration:none;font-size:11px;font-weight:750}.hero-primary{background:#f15b3d;color:#fff}.hero-primary span{font-size:17px}.hero-secondary{color:#e3e8f1;border:1px solid #ffffff38}.hero-proof{display:flex;gap:17px;flex-wrap:wrap;margin-top:25px;color:#aebbd0;font-size:9px}.hero-proof span:before{content:"✓";color:#65d7a8;margin-right:5px}
+.hero-visual{height:275px;position:relative;display:grid;place-items:center;z-index:1}.hero-orbit{position:absolute;border:1px solid #ffffff1c;border-radius:50%;width:260px;height:260px}.orbit-two{width:330px;height:330px;border-style:dashed;opacity:.55}.hero-product-card{position:relative;width:225px;padding:17px 19px;border-radius:13px;background:linear-gradient(145deg,#fff,#e9edf5);color:#17243c;box-shadow:0 25px 65px #090f1e66;transform:rotate(-5deg);z-index:2}.hero-product-top{display:flex;justify-content:space-between;font-size:8px;letter-spacing:.12em;font-weight:850;color:#7a8291}.hero-live{color:#2eaa79}.hero-product-icon{height:105px;display:grid;place-items:center;color:#f15b3d}.hero-product-name{font-size:16px;font-weight:850}.hero-product-desc{font-size:10px;color:#81899a;margin-top:3px}.hero-price-demo{border-top:1px solid #e1e4eb;margin-top:13px;padding-top:10px;display:flex;justify-content:space-between;font-size:10px;color:#6f7789}.hero-price-demo b{font-size:22px;color:#f15b3d}.float-tag{position:absolute;z-index:3;background:#fff;color:#28334a;padding:10px 13px;border-radius:7px;box-shadow:0 12px 35px #090f1e44;font-size:9px;font-weight:800}.float-tag span{color:#f15b3d;margin-right:5px}.tag-top{top:28px;right:0;transform:rotate(4deg)}.tag-bottom{bottom:25px;left:0;transform:rotate(-3deg)}.hero-index{position:absolute;right:25px;bottom:17px;color:#8f9bb0;font-size:9px;letter-spacing:.12em}.hero-index b{color:#ff8c70}
+.trust-strip{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid #e9ebf0;border-radius:11px;margin-bottom:40px;padding:18px 24px}.trust-item{display:flex;align-items:center;gap:12px;padding:3px 20px;border-right:1px solid #edf0f4}.trust-item:first-child{padding-left:0}.trust-item:last-child{border:0}.trust-icon{width:40px;height:40px;border-radius:10px;background:#fff0eb;color:#f15b3d;display:grid;place-items:center}.trust-item b,.trust-item small{display:block}.trust-item b{font-size:13px}.trust-item small{font-size:9px;color:#8a91a0;margin-top:4px}
+.category-section{margin-bottom:42px}.section-heading,.catalog-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:18px}.section-heading h2,.catalog-heading h2{font-size:24px!important;letter-spacing:-.8px!important;margin:7px 0 0!important;color:#1c263b!important}.section-heading>a{font-size:10px;font-weight:750;color:#f15b3d;text-decoration:none}.category-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.category-tile{min-height:140px;background:#fff;border:1px solid #e9ebf0;border-radius:10px;padding:16px;position:relative;text-decoration:none!important;display:flex;flex-direction:column;align-items:flex-start;transition:.2s}.category-tile:hover{border-color:#f4a18e;transform:translateY(-3px);box-shadow:0 12px 28px #17243c0b}.category-art{width:45px;height:45px;border-radius:12px;display:grid;place-items:center;margin-bottom:13px}.art-phone{background:#fff0eb;color:#f15b3d}.art-laptop{background:#edf2ff;color:#5272c8}.art-audio{background:#f2edff;color:#8464c5}.art-watch{background:#e9f7f1;color:#309c77}.art-tv{background:#fff6df;color:#c38b2c}.category-tile b{font-size:11px;color:#263149}.category-tile small{font-size:9px;color:#9299a8;margin-top:4px}.category-tile i{position:absolute;right:13px;top:13px;color:#b3b9c5;font-style:normal}
+.catalog-section{scroll-margin-top:20px}.catalog-heading{align-items:center;margin-bottom:18px}.catalog-heading p{font-size:10px;color:#858d9c;margin:7px 0 0}.catalog-count{background:#fff;border:1px solid #e9ebf0;border-radius:8px;padding:9px 14px;text-align:right}.catalog-count b,.catalog-count span{display:block}.catalog-count b{font-size:19px;color:#f15b3d}.catalog-count span{font-size:9px;color:#858d9c}
+.catalog-toolbar{background:#fff;border:1px solid #e9ebf0;border-radius:11px;padding:14px;margin-bottom:19px}.catalog-categories{display:flex;gap:7px;overflow:auto;padding-bottom:12px;border-bottom:1px solid #f0f1f4;margin-bottom:12px}.catalog-chip{white-space:nowrap;padding:8px 12px;border-radius:5px;background:#f5f6f8;color:#6f788a;text-decoration:none;font-size:9px;font-weight:700}.catalog-chip.active,.catalog-chip:hover{background:#fff0eb;color:#e75134}.catalog-filters{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr 1.1fr auto;gap:8px}.catalog-filters select,.catalog-search{height:40px;border:1px solid #e8eaf0;border-radius:6px;background:#fff;color:#596275;padding:0 10px;font-size:10px;min-width:0}.catalog-search{display:flex;align-items:center;gap:7px;color:#969dad}.catalog-search input{border:0!important;outline:0!important;box-shadow:none!important;padding:0!important;min-width:0;background:transparent!important;font-size:10px}.catalog-filter-btn{height:40px;padding:0 14px;background:#17243c;color:#fff;border:0;border-radius:6px;font-size:10px;font-weight:750;display:flex;align-items:center;gap:6px;cursor:pointer}
+.grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important}.prod-card{background:#fff!important;border:1px solid #e8eaf0!important;border-radius:10px!important;overflow:hidden;box-shadow:0 2px 8px #17243c05!important;transition:transform .2s,box-shadow .2s!important}.prod-card:hover{transform:translateY(-4px)!important;box-shadow:0 15px 35px #17243c12!important}.prod-thumb{height:195px!important;background:#f8f9fb!important;border-bottom:1px solid #f0f1f4!important}.prod-thumb img{padding:17px!important;object-fit:contain!important}.prod-body{padding:14px 15px 16px!important}.prod-meta{font-size:9px!important;color:#969dad!important;text-transform:uppercase;letter-spacing:.05em}.prod-title{font-size:12px!important;line-height:1.5!important;color:#273148!important;min-height:38px}.price-big{font-size:17px!important;color:#e95134!important;font-weight:850!important}.mini-offer-line{font-size:10px!important;padding:7px 0!important;border-top:1px solid #f1f2f5!important}.badge{font-size:9px!important;border-radius:4px!important}
+@media(max-width:1050px){.header-main{gap:17px}.brand{flex-basis:145px}.header-actions{gap:10px}.main-nav{gap:16px}.catalog-filters{grid-template-columns:repeat(3,1fr)}.category-tiles{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.container{width:calc(100% - 28px)!important}.announcement-right{display:none}.header-main{padding:13px 0;min-height:auto;flex-wrap:wrap;gap:12px}.brand{flex:1}.header-actions{gap:10px}.header-action span,.header-account span{display:none}.header-search{order:3;flex-basis:100%;max-width:none}.nav-band-inner{align-items:flex-start;gap:8px}.main-nav{gap:16px;flex-wrap:nowrap;overflow:auto;white-space:nowrap}.main-nav a{padding:13px 0}.admin-link{display:none}.home-hero{grid-template-columns:1fr;padding:32px 23px 22px;min-height:0}.home-hero h1{font-size:37px!important}.hero-visual{height:220px;margin-top:12px}.hero-proof{gap:10px}.trust-strip{grid-template-columns:repeat(2,1fr);gap:13px;padding:15px}.trust-item{border:0;padding:0}.trust-item:nth-child(odd){border-right:1px solid #edf0f4}.category-tiles{grid-template-columns:repeat(2,1fr)}.category-tile:last-child{display:none}.catalog-filters{grid-template-columns:repeat(2,1fr)}.catalog-search{grid-column:span 2}.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.prod-thumb{height:155px!important}}
+@media(max-width:420px){.home-hero h1{font-size:31px!important}.hero-cta-row{flex-wrap:wrap}.trust-strip{padding:12px}.trust-item{gap:7px}.trust-icon{width:33px;height:33px}.trust-item b{font-size:10px}.trust-item small{font-size:8px}.catalog-filters{grid-template-columns:1fr}.catalog-search{grid-column:auto}.prod-body{padding:10px!important}.prod-title{font-size:10px!important}.prod-thumb{height:130px!important}}
+</style>
 </head>
 <body>
-<header class="topbar">
-    <div class="container topbar-inner">
-        <a href="?page=home" class="brand">
-            <span class="brand-mark"><?= icon_svg('bolt', 18) ?></span>
-            <span>Qiymət<em>İzi</em></span>
-        </a>
-        <nav class="main-nav">
-            <a href="?page=home" class="<?= $page === 'home' ? 'active' : '' ?>">Kataloq</a>
-            <a href="?page=deals" class="<?= $page === 'deals' ? 'active' : '' ?>">Saxta vs Real</a>
-            <a href="?page=setup" class="<?= $page === 'setup' ? 'active' : '' ?>">Büdcə Setup</a>
-            <a href="?page=duel" class="<?= $page === 'duel' ? 'active' : '' ?>">Telefon Duellosu</a>
-            <a href="?page=compare" class="<?= $page === 'compare' ? 'active' : '' ?>">Müqayisə</a>
-            <a href="?page=basket" class="<?= $page === 'basket' ? 'active' : '' ?>">Səbət (<?= array_sum($cartItems) ?>)</a>
-            <a href="?page=opportunities" class="<?= $page === 'opportunities' ? 'active' : '' ?>">Günün fürsətləri</a>
-            <a href="?page=analytics" class="<?= $page === 'analytics' ? 'active' : '' ?>">Analitika</a>
-            <a href="?page=account" class="<?= $page === 'account' ? 'active' : '' ?>"><?= $user ? e($user['display_name']) : 'Kabinet' ?></a>
-            <a href="?page=admin&tab=csv" class="nav-cta <?= $page === 'admin' ? 'active' : '' ?>">
-                Admin / CSV
-            </a>
-        </nav>
-    </div>
-</header>
-
-<main class="container">
+<div class="announcement-bar"><div class="container announcement-inner"><span>Qiymətləri müqayisə et, ağıllı alış-veriş et</span><span class="announcement-right">Azərbaycan mağazalarında qiymət izləmə platforması</span></div></div>
+<header class="site-header"><div class="container header-main">
+<a href="?page=home" class="brand"><span class="brand-mark"><?= icon_svg('bolt',21) ?></span><span class="brand-word">Qiymət<span>İzi</span></span></a>
+<form method="get" class="header-search"><input type="hidden" name="page" value="home"><span class="search-symbol"><?= icon_svg('search',18) ?></span><input type="search" name="q" value="<?= $page === 'home' ? e((string)($_GET['q'] ?? '')) : '' ?>" placeholder="Telefon, noutbuk, qulaqlıq və daha çox..."><button type="submit">Axtar</button></form>
+<div class="header-actions"><a href="?page=compare" class="header-action"><?= icon_svg('scale',18) ?><span>Müqayisə</span></a><a href="?page=basket" class="header-action"><?= icon_svg('shopping-bag',18) ?><span>Səbət <b><?= array_sum($cartItems) ?></b></span></a><a href="?page=account" class="header-account"><?= icon_svg('user',18) ?><span><?= $user ? e($user['display_name']) : 'Daxil ol' ?></span></a></div>
+</div><div class="nav-band"><div class="container nav-band-inner"><nav class="main-nav">
+<a href="?page=home" class="<?= $page === 'home' ? 'active' : '' ?>">Ana səhifə</a><a href="?page=home#catalog">Məhsullar</a><a href="?page=deals" class="<?= $page === 'deals' ? 'active' : '' ?>">Endirim analizi</a><a href="?page=opportunities" class="<?= $page === 'opportunities' ? 'active' : '' ?>">Günün fürsətləri</a><a href="?page=setup" class="<?= $page === 'setup' ? 'active' : '' ?>">Büdcə setup</a><a href="?page=duel" class="<?= $page === 'duel' ? 'active' : '' ?>">Telefon duellosu</a><a href="?page=analytics" class="<?= $page === 'analytics' ? 'active' : '' ?>">Analitika</a>
+</nav><a href="?page=admin&tab=csv" class="admin-link <?= $page === 'admin' ? 'active' : '' ?>">Admin panel ↗</a></div></div></header>
+<main class="container site-main">
     <?php foreach ($flashes as $fl): ?>
         <div class="flash <?= $fl['type'] === 'success' ? 'success' : 'error' ?>">
             <?= icon_svg($fl['type'] === 'success' ? 'shield' : 'alert', 17) ?>
@@ -3356,88 +3366,31 @@ $flashes = pop_flashes();
     $filtered   = $allProducts; // süzgəc, sıralama və səhifələmə artıq SQL-də edilib
     $totalPages = max(1, (int)ceil($homeTotal / $perPage));
 ?>
-    <section class="hero-panel">
-        <div>
-            <div class="hero-eyebrow">SMART SHOPPING · QİYMƏT ANALİTİKASI</div>
-            <h1 class="page-title">Alış-verişdən əvvəl qiyməti yoxla.</h1>
-            <p class="page-sub">Elektronika məhsullarını müqayisə et, qiymət dəyişimini izlə və elan olunan endirimin tarixçə ilə uyğunluğunu araşdır.</p>
-            <div class="hero-pills"><span>Qiymət müqayisəsi</span><span>Tarixçə qrafiki</span><span>Endirim analizi</span></div>
-        </div>
-        <div class="hero-side">
-            <div class="big num"><?= number_format($statTotalProducts, 0, ',', '.') ?></div>
-            <div class="small">kataloqda izlənən məhsul</div>
-            <div class="rule"></div>
-            <div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;"><span>Real məhsullar</span><strong class="num"><?= $statRealProducts ?></strong></div>
-            <div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-top:7px;"><span>Demo nümunələr</span><strong class="num"><?= $statDemoProducts ?></strong></div>
-            <div class="rule"></div>
-            <div style="font-size:13px;font-weight:750;">Məlumat mənbəyi aydın göstərilir</div>
-            <div class="small">Demo məhsullar ayrıca nişanlanır.</div>
-        </div>
-    </section>
-
-    <?php if ($statTotalProducts > 0 && (int)$pdo->query('SELECT COUNT(*) FROM products WHERE is_demo = 1')->fetchColumn() > 0): ?>
-        <div class="demo-notice"><strong>DEMO MƏHSULLAR</strong><span>Kataloqda demo nümunələr də var. Yalnız DEMO nişanı olan məhsullar simulyasiyadır; nişansız məhsullar real/idxal edilmiş kataloq qeydləridir.</span></div>
-    <?php endif; ?>
-
-    <div class="stats-row">
-        <div class="stat-box">
-            <div class="k">İzlənən məhsullar</div>
-            <div class="v num"><?= $statTotalProducts ?></div>
-        </div>
-        <div class="stat-box">
-            <div class="k">Aktiv mağaza təklifi</div>
-            <div class="v num"><?= $statTotalOffers ?></div>
-        </div>
-        <div class="stat-box green">
-            <div class="k">Real endirimlər</div>
-            <div class="v num"><?= $statRealCount ?></div>
-        </div>
-        <div class="stat-box red">
-            <div class="k">Saxta / şübhəli etiket</div>
-            <div class="v num"><?= $statFakeCount ?></div>
-        </div>
-    </div>
-
-    <div class="chips">
-        <a class="chip <?= $catF === '' ? 'active' : '' ?>" href="?page=home">Hamısı</a>
-        <?php foreach ($categories as $c): ?>
-            <a class="chip <?= $catF === $c['slug'] ? 'active' : '' ?>"
-               href="?page=home&cat=<?= e($c['slug']) ?>"><?= e($c['name']) ?></a>
-        <?php endforeach; ?>
-    </div>
-
-    <form method="get" class="filter-bar">
-        <input type="hidden" name="page" value="home">
-        <?php if ($catF !== ''): ?><input type="hidden" name="cat" value="<?= e($catF) ?>"><?php endif; ?>
-        <input type="search" name="q" value="<?= e($q) ?>" placeholder="Məhsul və ya brend axtar (məs. iPhone 17, Anker)...">
-        <select name="store">
-            <option value="">Bütün mağazalar</option>
-            <?php foreach ($stores as $st): ?>
-                <option value="<?= e($st['slug']) ?>" <?= $storeF === $st['slug'] ? 'selected' : '' ?>><?= e($st['name']) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <select name="brand">
-            <option value="">Bütün brendlər</option>
-            <?php foreach ($brands as $br): ?>
-                <option value="<?= e($br['slug']) ?>" <?= $brandF === $br['slug'] ? 'selected' : '' ?>><?= e($br['name']) ?></option>
-            <?php endforeach; ?>
-        </select>
-        <select name="deal">
-            <option value="">Bütün endirimlər</option>
-            <option value="real" <?= $dealF === 'real' ? 'selected' : '' ?>>Yalnız real endirim</option>
-            <option value="fake" <?= $dealF === 'fake' ? 'selected' : '' ?>>Saxta / şübhəli var</option>
-        </select>
-        <select name="sort">
-            <option value="cheapest" <?= $sort === 'cheapest' ? 'selected' : '' ?>>Ən ucuzdan</option>
-            <option value="price_desc" <?= $sort === 'price_desc' ? 'selected' : '' ?>>Ən bahadan</option>
-            <option value="spread" <?= $sort === 'spread' ? 'selected' : '' ?>>Mağaza fərqi çox</option>
-            <option value="real_deal" <?= $sort === 'real_deal' ? 'selected' : '' ?>>Ən böyük real endirim</option>
-            <option value="fake_risk" <?= $sort === 'fake_risk' ? 'selected' : '' ?>>Saxta endirim riski</option>
-            <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Ən yenilər</option>
-        </select>
-        <button type="submit" class="btn btn-primary"><?= icon_svg('search', 16) ?> Süz</button>
-    </form>
-
+    <section class="home-hero">
+<div class="hero-copy"><div class="hero-kicker"><span class="live-dot"></span> AĞILLI ALIŞ-VERİŞ PLATFORMASI</div>
+<h1>Ən yaxşı qiyməti<br><em>tapmaq artıq asandır.</em></h1>
+<p>Bir məhsul, bir neçə mağaza. Qiymətləri yan-yana gör, real endirimi tarixçə ilə yoxla və artıq pul ödəmə.</p>
+<div class="hero-cta-row"><a href="#catalog" class="hero-primary">Məhsullara bax <span>→</span></a><a href="?page=opportunities" class="hero-secondary">Bugünkü fürsətlər</a></div>
+<div class="hero-proof"><span>Mağazalar üzrə müqayisə</span><span>Qiymət tarixçəsi</span><span>Endirim yoxlaması</span></div></div>
+<div class="hero-visual"><div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div><div class="hero-product-card"><div class="hero-product-top"><span>QİYMƏT İZLƏYİCİ</span><span class="hero-live">● LIVE</span></div><div class="hero-product-icon"><?= icon_svg('smartphone',66) ?></div><div class="hero-product-name">Ağıllı seçimlər</div><div class="hero-product-desc">Qiymətləri müqayisə et</div><div class="hero-price-demo"><span>Ən uyğun təklifi tap</span><b>₼</b></div></div><div class="float-tag tag-top"><span>↘</span> Daha sərfəli qiymət</div><div class="float-tag tag-bottom"><span>✓</span> Real endirim analizi</div></div>
+<div class="hero-index"><b>01</b> / AĞILLI ALIŞ-VERİŞ</div></section>
+<section class="trust-strip"><div class="trust-item"><span class="trust-icon"><?= icon_svg('store',19) ?></span><div><b><?= count($stores) ?> mağaza</b><small>Bir platformada</small></div></div><div class="trust-item"><span class="trust-icon"><?= icon_svg('package',19) ?></span><div><b><?= number_format($statTotalProducts,0,',','.') ?> məhsul</b><small>Kataloqda izlənir</small></div></div><div class="trust-item"><span class="trust-icon"><?= icon_svg('tags',19) ?></span><div><b><?= number_format($statTotalOffers,0,',','.') ?> təklif</b><small>Qiymət müqayisəsi</small></div></div><div class="trust-item"><span class="trust-icon"><?= icon_svg('chart-no-axes-combined',19) ?></span><div><b>35 günlük tarixçə</b><small>Qiymət dinamikası</small></div></div></section>
+<section class="category-section"><div class="section-heading"><div><span class="section-eyebrow">KATEQORİYALAR</span><h2>Nə axtarırsan?</h2></div><a href="?page=home#catalog">Bütün məhsullar →</a></div>
+<div class="category-tiles">
+<a href="?page=home&cat=smartfonlar" class="category-tile"><span class="category-art art-phone"><?= icon_svg('smartphone',30) ?></span><b>Smartfonlar</b><small>Telefonlar və aksesuarlar</small><i>↗</i></a>
+<a href="?page=home&cat=noutbuklar" class="category-tile"><span class="category-art art-laptop"><?= icon_svg('laptop',30) ?></span><b>Noutbuklar</b><small>İş və oyun üçün</small><i>↗</i></a>
+<a href="?page=home&cat=audio" class="category-tile"><span class="category-art art-audio"><?= icon_svg('headphones',30) ?></span><b>Audio</b><small>Qulaqlıq və səs</small><i>↗</i></a>
+<a href="?page=home&cat=smart-saatlar" class="category-tile"><span class="category-art art-watch"><?= icon_svg('watch',30) ?></span><b>Smart saatlar</b><small>Gündəlik texnologiya</small><i>↗</i></a>
+<a href="?page=home&cat=televizorlar" class="category-tile"><span class="category-art art-tv"><?= icon_svg('tv',30) ?></span><b>Televizorlar</b><small>Ev əyləncəsi</small><i>↗</i></a></div></section>
+<section class="catalog-section" id="catalog"><div class="catalog-heading"><div><span class="section-eyebrow">QİYMƏT MÜQAYİSƏSİ</span><h2>Məhsulları kəşf et</h2><p>Mağazalardakı təklifləri müqayisə et və ən sərfəli variantı seç.</p></div><div class="catalog-count"><b><?= number_format($homeTotal,0,',','.') ?></b><span>məhsul tapıldı</span></div></div>
+<div class="catalog-toolbar"><div class="catalog-categories"><a class="catalog-chip <?= $catF === '' ? 'active' : '' ?>" href="?page=home">Hamısı</a><?php foreach ($categories as $c): ?><a class="catalog-chip <?= $catF === $c['slug'] ? 'active' : '' ?>" href="?page=home&cat=<?= e($c['slug']) ?>"><?= e($c['name']) ?></a><?php endforeach; ?></div>
+<form method="get" class="catalog-filters"><input type="hidden" name="page" value="home"><?php if ($catF !== ''): ?><input type="hidden" name="cat" value="<?= e($catF) ?>"><?php endif; ?>
+<label class="catalog-search"><?= icon_svg('search',16) ?><input type="search" name="q" value="<?= e($q) ?>" placeholder="Məhsul axtar..."></label>
+<select name="store"><option value="">Bütün mağazalar</option><?php foreach ($stores as $st): ?><option value="<?= e($st['slug']) ?>" <?= $storeF === $st['slug'] ? 'selected' : '' ?>><?= e($st['name']) ?></option><?php endforeach; ?></select>
+<select name="brand"><option value="">Bütün brendlər</option><?php foreach ($brands as $br): ?><option value="<?= e($br['slug']) ?>" <?= $brandF === $br['slug'] ? 'selected' : '' ?>><?= e($br['name']) ?></option><?php endforeach; ?></select>
+<select name="deal"><option value="">Bütün endirimlər</option><option value="real" <?= $dealF === 'real' ? 'selected' : '' ?>>Real endirim</option><option value="fake" <?= $dealF === 'fake' ? 'selected' : '' ?>>Şübhəli endirim</option></select>
+<select name="sort"><option value="cheapest" <?= $sort === 'cheapest' ? 'selected' : '' ?>>Ən ucuzdan</option><option value="price_desc" <?= $sort === 'price_desc' ? 'selected' : '' ?>>Ən bahadan</option><option value="spread" <?= $sort === 'spread' ? 'selected' : '' ?>>Mağaza fərqi çox</option><option value="real_deal" <?= $sort === 'real_deal' ? 'selected' : '' ?>>Ən böyük real endirim</option><option value="fake_risk" <?= $sort === 'fake_risk' ? 'selected' : '' ?>>Saxta endirim riski</option><option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Ən yenilər</option></select>
+<button type="submit" class="catalog-filter-btn"><?= icon_svg('sliders-horizontal',16) ?> Filtrlə</button></form></div></section>
     <?php if (empty($filtered)): ?>
         <div class="card empty">
             <p>Axtarışa uyğun məhsul tapılmadı.</p>
