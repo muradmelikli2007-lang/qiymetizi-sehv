@@ -694,8 +694,9 @@ function seed_demo_catalog(PDO $pdo): int
                     $storePriceFactors = [0.98, 1.00, 1.035];
                     foreach ($storeIds as $storeIndex => $demoStoreId) {
                         $offerPrice = round($price * $storePriceFactors[$storeIndex], 2);
+                        // Preserve the independently generated reference price and discount depth per product.
                         $offerOldPrice = $oldPrice !== null
-                            ? round($offerPrice * (in_array($scenario, [1, 5], true) ? 1.12 : 1.25), 2)
+                            ? round($oldPrice * $storePriceFactors[$storeIndex], 2)
                             : null;
                         $storeLetter = chr(65 + $storeIndex);
                         $sku = 'DEMO-' . strtoupper(substr($type, 0, 3)) . '-' . str_pad((string)$n, 3, '0', STR_PAD_LEFT) . '-' . $storeLetter;
