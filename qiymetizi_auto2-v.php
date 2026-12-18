@@ -718,7 +718,7 @@ function seed_demo_catalog(PDO $pdo): int
                             } elseif ($scenario === 4) {
                                 $historyPrice = $offerPrice * (1 + ($wave * 0.018));
                             } else {
-                                $historyPrice = $offerPrice * (1.065 - (0.012 * $progress) + ($wave * 0.002));
+                                $historyPrice = $offerPrice * (1.065 - (0.012 * $progress) + ($wave * 0.09));
                             }
                             if ($day === 0) $historyPrice = $offerPrice;
                             $historyPrice = round($historyPrice, 2);
@@ -833,6 +833,31 @@ function analyze_discount(array $offer, array $history): array
         $reason = sprintf('Cari qiymət əvvəlki müşahidələrin ortalamasından %.1f%% bahadır.', abs($realPct));
     }
 
+    // Additional analysis metrics make the result explainable, not just a red/green label.
+    $variance = 0.0;
+    foreach ($allPrices as $sample) {
+        $variance += ($sample - $avg35) ** 2;
+    }
+    $volatilityPct = $avg35 > 0 ? (sqrt($variance / count($allPrices)) / $avg35) * 100 : 0.0;
+    $rangePct = $avg35 > 0 ? (($max35 - $min35) / $avg35) * 100 : 0.0;
+    $firstHalf = array_slice($allPrices, 0, max(1, (int)floor(count($allPrices) / 2)));
+    $lastHalf = array_slice($allPrices, max(0, (int)floor(count($allPrices) / 2)));
+    $firstAvg = $firstHalf ? array_sum($firstHalf) / count($firstHalf) : $avg35;
+    $lastAvg = $lastHalf ? array_sum($lastHalf) / count($lastHalf) : $avg35;
+    $trendPct = $firstAvg > 0 ? (($lastAvg - $firstAvg) / $firstAvg) * 100 : 0.0;
+    $confidence = $n >= 28 ? 'Yüksək' : ($n >= 14 ? 'Orta' : ($n >= 7 ? 'Aşağı' : 'Yetərsiz'));
+
+    if ($n >= 7) {
+        $reason .= sprintf(
+            ' Nəticə %d müşahidəyə əsaslanır; 35 günlük diapazon %s–%s, dəyişkənlik %.1f%%, etibarlılıq: %s.',
+            $n,
+            money($min35),
+            money($max35),
+            $volatilityPct,
+            $confidence
+        );
+    }
+
     return [
         'verdict' => $verdict,
         'label' => $label,
@@ -845,6 +870,10 @@ function analyze_discount(array $offer, array $history): array
         'min_35' => round($min35, 2),
         'max_35' => round($max35, 2),
         'days_count' => $n,
+        'volatility_pct' => round($volatilityPct, 2),
+        'range_pct' => round($rangePct, 2),
+        'trend_pct' => round($trendPct, 2),
+        'confidence' => $confidence,
     ];
 }
 
