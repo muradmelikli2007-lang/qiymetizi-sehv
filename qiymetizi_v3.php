@@ -2364,6 +2364,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect_to('?page=admin');
     }
 
+    if ($postAction === 'delete_all_products') {
+        if (($_POST['confirm_delete_all_products'] ?? '') !== 'DELETE_ALL') {
+            flash('error', 'Bütün məhsulları silmək üçün təsdiq mətnini düzgün daxil et.');
+        } else {
+            try {
+                $pdo->beginTransaction();
+                $productCount = (int)$pdo->query('SELECT COUNT(*) FROM products')->fetchColumn();
+                $offerCount = (int)$pdo->query('SELECT COUNT(*) FROM store_offers')->fetchColumn();
+                // Remove product-linked view events; product relations cascade automatically.
+                $pdo->exec('DELETE FROM site_events WHERE product_id IS NOT NULL');
+                $pdo->exec('DELETE FROM products');
+                $pdo->commit();
+                invalidate_deal_cache($pdo);
+                flash('success', $productCount . ' məhsul və ' . $offerCount . ' mağaza təklifi silindi. Demo və real kataloq boşaldıldı; istifadəçilər, mağazalar və API konfiqurasiyaları saxlanıldı.');
+            } catch (Throwable $e) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                flash('error', 'Məhsullar silinə bilmədi: ' . $e->getMessage());
+            }
+        }
+        redirect_to('?page=admin&tab=overview');
+    }
     if ($postAction === 'seed_demo_catalog') {
         if (empty($_POST['confirm_replace_catalog'])) {
             flash('error', 'Demo kataloqu yeniləmək üçün təsdiq qutusunu işarələ.');
@@ -4198,6 +4219,17 @@ body{background:#f4f5f8!important;color:#17243c;font-family:Inter,system-ui,sans
                 </div>
             </div>
             <div class="card"><h2>Məlumatların qorunması</h2><p>Real məhsullar və onların qiymət tarixçəsi demo yenilənməsindən ayrı saxlanılır. Demo kataloqu yeniləmək üçün yalnız “Demo kataloq” bölməsindən istifadə et. CSV export ehtiyat nüsxə kimi götürülə bilər.</p><a class="btn btn-sm" href="?action=export_csv">Real və demo təkliflərini CSV ixrac et</a></div>
+            <div class="card" style="border:1px solid #fecaca;background:#fffafa;margin-top:16px;">
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span class="badge" style="background:#fee2e2;color:#b91c1c;">TƏHLÜKƏLİ ƏMƏLİYYAT</span><h2 style="margin:0;color:#991b1b;">Bütün məhsulları sil</h2></div>
+                <p style="color:#7f1d1d;line-height:1.7;margin:0 0 12px;">Bu əməliyyat demo və real məhsulların hamısını, onlara bağlı mağaza təkliflərini, qiymət tarixçəsini, qiymət xəbərdarlıqlarını və sevimliləri siləcək. İstifadəçi hesabları, mağazalar və API konfiqurasiyaları saxlanılacaq. Bu əməliyyat geri qaytarılmır.</p>
+                <form method="post" onsubmit="return confirm('SON XƏBƏRDARLIQ: Demo və real məhsulların HAMISI silinəcək. Davam etmək istəyirsən?');" style="display:flex;flex-direction:column;gap:10px;max-width:460px;">
+                    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                    <input type="hidden" name="form_action" value="delete_all_products">
+                    <label class="lbl" for="confirm-delete-all">Təsdiq üçün DELETE_ALL yaz:</label>
+                    <input id="confirm-delete-all" name="confirm_delete_all_products" required pattern="DELETE_ALL" autocomplete="off" placeholder="DELETE_ALL">
+                    <button type="submit" class="btn" style="background:#b91c1c;color:#fff;border:0;align-self:flex-start;">Bütün demo və real məhsulları sil</button>
+                </form>
+            </div>
         <?php elseif ($tab === 'demo'): ?>
             <div class="card" style="max-width:850px;">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
