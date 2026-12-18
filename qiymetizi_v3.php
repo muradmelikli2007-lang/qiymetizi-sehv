@@ -2668,6 +2668,9 @@ if ($page === 'home') {
         $setupIds = array_merge($setupIds, $setupLow->fetchAll(PDO::FETCH_COLUMN), $setupHigh->fetchAll(PDO::FETCH_COLUMN));
     }
     $allProducts = load_catalog_data($pdo, $setupIds)['products'];
+} elseif ($page === 'opportunities') {
+    $dealCache=get_deal_cache($pdo);
+    $allProducts=load_catalog_data($pdo,$dealCache['ids'])['products'];
 } elseif ($page === 'compare') {
     $allProducts=load_catalog_data($pdo,$compareIds)['products'];
 } elseif ($page === 'basket') {
@@ -3957,8 +3960,14 @@ $flashes = pop_flashes();
     <div class="two-col"><div class="card"><h2>14 günlük qiymət müşahidəsi</h2><?php if(!$trend): ?><p>Real qiymət tarixçəsi hələ toplanmayıb.</p><?php else: ?><table class="data-table"><tbody><?php foreach($trend as $t): ?><tr><td><?= e($t['day']) ?></td><td><?= money($t['avg_price']) ?></td></tr><?php endforeach; ?></tbody></table><?php endif; ?></div><div class="card"><h2>Ən böyük mağazalararası fərq</h2><?php foreach($spread as $t): ?><p><a href="?page=product&id=<?= (int)$t['id'] ?>"><?= e($t['title']) ?></a><br><small>Fərq <?= money($t['dif']) ?> (<?= money($t['lo']) ?>–<?= money($t['hi']) ?>)</small></p><?php endforeach; ?></div></div>
 
 <?php elseif ($page === 'opportunities'): ?>
-    <?php $opps=$pdo->query("SELECT p.id,p.title,p.image_url,o.price,o.old_price,s.name store_name,((o.old_price-o.price)/o.old_price*100) discount FROM store_offers o JOIN products p ON p.id=o.product_id JOIN stores s ON s.id=o.store_id WHERE p.is_demo=0 AND o.in_stock=1 AND o.old_price>o.price ORDER BY discount DESC,o.last_checked_at DESC LIMIT 32")->fetchAll(); ?>
-    <h1 class="page-title">Günün fürsətləri</h1><p class="page-sub">Real kataloqdakı köhnə və cari mağaza qiymətləri əsasında. Endirimin həqiqiliyini məhsulun qiymət tarixçəsində də yoxla.</p><?php if(!$opps): ?><div class="card">Hazırda uyğun real təklif yoxdur.</div><?php else: ?><div class="grid"><?php foreach($opps as $o): ?><a class="prod-card" href="?page=product&id=<?= (int)$o['id'] ?>"><div class="prod-thumb"><img src="<?= e(safe_url($o['image_url']??'')?:placeholder_data_uri('box',(string)$o['title'])) ?>" alt="<?= e($o['title']) ?>"></div><div class="prod-info"><b><?= e($o['title']) ?></b><div class="num"><?= money($o['price']) ?></div><small style="text-decoration:line-through;"><?= money($o['old_price']) ?></small><span class="badge badge-green">-<?= number_format((float)$o['discount'],1) ?>%</span><small><?= e($o['store_name']) ?></small></div></a><?php endforeach; ?></div><?php endif; ?>
+    <?php
+        $opps=[];
+        foreach($allProducts as $prod){ if(!empty($prod['is_demo'])) continue; foreach($prod['offers'] as $offer){
+            if(($offer['analysis']['verdict']??'')==='real') $opps[]=['id'=>$prod['id'],'title'=>$prod['title'],'image_url'=>$prod['image_url'],'price'=>$offer['price'],'old_price'=>$offer['old_price'],'store_name'=>$offer['store_name'],'discount'=>$offer['analysis']['real_pct']];
+        }}
+        usort($opps,fn($a,$b)=>(float)$b['discount']<=>(float)$a['discount']); $opps=array_slice($opps,0,32);
+    ?>
+    <h1 class="page-title">Günün fürsətləri</h1><p class="page-sub">Yalnız qiymət tarixçəsi əsasında real endirim kimi qiymətləndirilən real məhsullar. Demo məhsullar göstərilmir.</p><?php if(!$opps): ?><div class="card">Hazırda tarixçə ilə təsdiqlənən real fürsət yoxdur.</div><?php else: ?><div class="grid"><?php foreach($opps as $o): ?><a class="prod-card" href="?page=product&id=<?= (int)$o['id'] ?>"><div class="prod-thumb"><img src="<?= e(safe_url($o['image_url']??'')?:placeholder_data_uri('box',(string)$o['title'])) ?>" alt="<?= e($o['title']) ?>"></div><div class="prod-info"><b><?= e($o['title']) ?></b><div class="num"><?= money($o['price']) ?></div><small style="text-decoration:line-through;"><?= money($o['old_price']) ?></small><span class="badge badge-green">Real -<?= number_format((float)$o['discount'],1) ?>%</span><small><?= e($o['store_name']) ?></small></div></a><?php endforeach; ?></div><?php endif; ?>
 
 <?php elseif ($page === 'admin'):
     if (!is_admin()): ?>
