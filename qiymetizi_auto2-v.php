@@ -2278,11 +2278,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($postAction === 'seed_demo_catalog') {
         if (empty($_POST['confirm_replace_catalog'])) {
-            flash('error', 'Kataloqu əvəz etmək üçün təsdiq qutusunu işarələ.');
+            flash('error', 'Demo kataloqu yeniləmək üçün təsdiq qutusunu işarələ.');
         } else {
             try {
                 $demoCount = seed_demo_catalog($pdo);
-                flash('success', $demoCount . ' demo məhsul əlavə edildi (4 kateqoriya × 60). Əvvəlki məhsullar, təkliflər və qiymət tarixçəsi əvəz olundu.');
+                flash('success', $demoCount . ' demo məhsul yeniləndi (4 kateqoriya × 60). Real məhsullar və onların qiymət tarixçəsi saxlanıldı.');
             } catch (Throwable $e) {
                 flash('error', 'Demo kataloq yaradıla bilmədi: ' . $e->getMessage());
             }
@@ -3247,7 +3247,7 @@ $flashes = pop_flashes();
                 <div style="font-size:12px;color:var(--muted);"><?= e($product['brand_name'] ?? '') ?> · <?= e($product['cat_name'] ?? '') ?></div>
                 <h1 style="margin:4px 0 10px;font-size:22px;line-height:1.25;"><?= e($product['title']) ?></h1>
                 <?php if (!empty($product['is_demo'])): ?>
-                    <div class="demo-notice" style="margin:0 0 14px;"><strong>DEMO</strong><span>Bu məhsul, qiymət və 14 günlük tarixçə təqdimat üçün simulyasiya olunub; real mağaza təklifi deyil.</span></div>
+                    <div class="demo-notice" style="margin:0 0 14px;"><strong>DEMO</strong><span>Bu məhsul, qiymət və 35 günlük tarixçə təqdimat üçün simulyasiya olunub; real mağaza təklifi deyil.</span></div>
                 <?php endif; ?>
                 <?php if ($product['min_price'] !== null): ?>
                     <div style="margin-bottom:10px;">
@@ -3848,7 +3848,7 @@ $flashes = pop_flashes();
                 <div style="background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:12px;padding:14px;font-size:13px;line-height:1.65;margin-bottom:18px;">
                     <strong>Vacib:</strong> Bu əməliyyat yalnız əvvəlki demo məhsullarını və onlara bağlı demo tarixçəsini yeniləyir. Real/idxal edilmiş məhsullar və onların qiymət tarixçəsi silinmir. Yenə də əvvəlcədən ehtiyat nüsxə saxlamaq məsləhətdir.
                 </div>
-                <form method="post" onsubmit="return confirm('Bütün mövcud məhsullar və qiymət tarixçəsi silinib 240 demo məhsulla əvəz edilsin?');" style="display:flex;flex-direction:column;gap:14px;">
+                <form method="post" onsubmit="return confirm('Əvvəlki demo məhsulları yenilənsin? Real məhsullar saxlanılacaq.');" style="display:flex;flex-direction:column;gap:14px;">
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="form_action" value="seed_demo_catalog">
                     <label class="check-line" style="align-items:flex-start;">
